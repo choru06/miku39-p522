@@ -1,6 +1,6 @@
 # MIKU / 39 interface references
 
-The app uses its own mixer layout and title treatment. The references informed
+The app uses its own device overview and control layout. The references informed
 specific interactions:
 
 | Reference | Pattern used |
@@ -17,3 +17,7 @@ The mouse photos, character illustration, and background motif are requested
 from the ASUS CDN using the URLs found on the [official product page](https://www.asus.com/accessories/mice-and-mouse-pads/tuf-gaming/asus-tuf-gaming-mini-wireless-mouse-hatsune-miku-edition/).
 The source distribution contains URLs only. Image and character rights remain
 with the respective owners. Settings continue to work if images are unavailable.
+
+The UI refinement followed [unslop by Damir Sokolovsky](https://heydamir.design/unslop)
+(CC BY 4.0). The pass removed decorative numbering and concentrated the product
+art in the device overview.

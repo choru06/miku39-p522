@@ -31,7 +31,14 @@ const productArt = [
 ];
 let currentAngle = 0;
 const art = $('official-art');
-art.addEventListener('load', () => { art.hidden = false; $('angle').hidden = false; });
+art.addEventListener('load', () => {
+  art.hidden = false;
+  const angle = $('angle');
+  const nextView = currentAngle === 0 ? '제품 사진 상단 보기' : '제품 사진 사선 보기';
+  angle.hidden = false;
+  angle.title = nextView;
+  angle.setAttribute('aria-label', nextView);
+});
 art.addEventListener('error', () => { art.hidden = true; $('angle').hidden = true; });
 $('angle').addEventListener('click', () => {
   currentAngle = (currentAngle + 1) % productArt.length;
@@ -87,8 +94,8 @@ function renderFooter() {
   const invalid = studio.draft.dpi?.some((value) => !validDpi(value));
   const needsStage = Object.hasOwn(delta, 'dpi') && !Number.isInteger(studio.draft.activeDpi);
   document.querySelector('.actions').dataset.dirty = String(Boolean(dirty));
-  $('draft-status').lastChild.textContent = needsStage ? ' 적용할 DPI 단계를 골라 주세요' :
-    invalid ? ' DPI 값을 확인해 주세요' : dirty ? ' 적용 대기 · ' + dirty + '개 항목' : ' 변경 없음';
+  $('draft-status').lastChild.textContent = needsStage ? ' 적용할 DPI 단계 선택 필요' :
+    invalid ? ' DPI 값 확인 필요' : dirty ? ' 적용 대기 · ' + dirty + '개 항목' : ' 변경 없음';
   $('discard').disabled = !dirty || studio.busy;
   $('apply').disabled = invalid || needsStage || !dirty || studio.busy || (!studio.preview && !studio.selected);
   $('apply').firstChild.textContent = studio.preview ? '미리보기 적용' : '마우스에 적용';
@@ -96,7 +103,7 @@ function renderFooter() {
   $('preview').disabled = studio.busy || !bridge;
   $('devices').disabled = studio.busy || studio.preview || studio.devices.length < 2;
   $('preview').setAttribute('aria-pressed', String(studio.preview));
-  $('preview').textContent = studio.preview ? '장치 모드로 돌아가기' : '미리보기 모드';
+  $('preview').textContent = studio.preview ? '미리보기 종료' : '미리보기 모드';
   $('save-preset').querySelector('button').disabled = studio.busy || invalid || !Object.keys(studio.draft).length;
 }
 
@@ -122,7 +129,7 @@ function drawEditors(deviceState = studio.deviceState ?? {}) {
       Number.isInteger(deviceState.activeDpiIndex) ? deviceState.activeDpiIndex === i :
         dpis.filter((value) => value === deviceState.activeDpi).length === 1 && studio.baseline.dpi?.[i] === deviceState.activeDpi);
     const desc = document.createElement('span');
-    desc.textContent = '단계 ' + String(i + 1).padStart(2, '0') + (label.dataset.active === 'true' ? ' · 현재' : '');
+    desc.textContent = '단계 ' + (i + 1) + (label.dataset.active === 'true' ? ' · 사용 중' : '');
     const input = document.createElement('input');
     input.type = 'number';
     input.min = min;
@@ -150,7 +157,7 @@ function drawEditors(deviceState = studio.deviceState ?? {}) {
     const stageSelect = $('current-stage');
     const unset = new Option('단계 선택', '');
     unset.disabled = true;
-    stageSelect.replaceChildren(unset, ...dpis.map((_, i) => new Option('단계 ' + String(i + 1).padStart(2, '0'), i)));
+    stageSelect.replaceChildren(unset, ...dpis.map((_, i) => new Option('단계 ' + (i + 1), i)));
     stageSelect.value = studio.draft.activeDpi ?? '';
   }
   $('dpi-hint').textContent = count
@@ -176,7 +183,7 @@ function drawEditors(deviceState = studio.deviceState ?? {}) {
   }
   $('polling-fields').disabled = studio.busy || !writable('polling');
   $('poll-hint').textContent = studio.draft.polling == null ? '폴링률을 읽을 수 없어요.' :
-    writable('polling') ? 'PC로 마우스 입력을 보내는 빈도예요.' : '마우스에 저장된 값 · 읽기 전용';
+    writable('polling') ? '' : '마우스에 저장된 값 · 읽기 전용';
 
   const light = studio.draft.lighting;
   $('light-fields').hidden = !light;
@@ -193,7 +200,7 @@ function drawEditors(deviceState = studio.deviceState ?? {}) {
     syncLightInputs();
   }
   $('light-hint').textContent = !light ? '이 연결에서 LED 설정을 읽을 수 없어요.' :
-    writable('lighting') ? '마우스에 적용을 누르면 LED 설정이 바뀌어요.' : '마우스에 저장된 값 · 읽기 전용';
+    writable('lighting') ? '' : '마우스에 저장된 값 · 읽기 전용';
   renderFooter();
 }
 
@@ -209,8 +216,8 @@ function syncDpiSlider() {
   slider.max = max;
   slider.step = step;
   slider.value = validDpi(dpis[stage]) ? dpis[stage] : min;
-  $('dpi-slider-title').textContent = '단계 ' + String(stage + 1).padStart(2, '0');
-  $('dpi-slider-out').value = validDpi(dpis[stage]) ? slider.value + ' DPI' : '—';
+  $('dpi-slider-title').textContent = '단계 ' + (stage + 1);
+  $('dpi-slider-out').value = validDpi(dpis[stage]) ? Number(slider.value).toLocaleString('ko-KR') + ' DPI' : '—';
   for (const [i, slot] of [...$('dpi-list').children].entries()) slot.dataset.editing = String(i === stage);
 }
 
@@ -260,7 +267,7 @@ function usePreview() {
   studio.selected = null;
   $('devices').replaceChildren(new Option('P522 · 미리보기'));
   signal('미리보기', 'preview');
-  notice('예시 값으로 조작을 체험할 수 있어요. 마우스에는 전송하지 않아요.');
+  notice('미리보기 중 · 설정은 마우스에 전송되지 않아요');
   loadState(sample);
 }
 
@@ -295,7 +302,7 @@ async function refresh(deviceId) {
     const data = await bridge.read(studio.selected.id);
     loadState(data);
     signal('연결됨', 'ready');
-    notice(data.warning ?? '변경한 설정은 ‘마우스에 적용’을 눌러 전송해요.');
+    notice(data.warning ?? '');
   } catch (error) {
     loadState({});
     if (!studio.selected) $('devices').replaceChildren(new Option('P522 연결 대기'));

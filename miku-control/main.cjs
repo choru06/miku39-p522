@@ -8,6 +8,7 @@ const { pathToFileURL } = require('node:url');
 
 const smoke = process.argv.includes('--miku-smoke');
 const smokeImage = process.argv.find((arg) => arg.startsWith('--miku-smoke-screenshot='));
+const smokeCompact = process.argv.includes('--miku-smoke-compact');
 const entry = path.join(__dirname, 'index.html');
 const entryUrl = pathToFileURL(entry).href;
 const assetFilter = { urls: ['http://*/*', 'https://*/*', 'ws://*/*', 'wss://*/*'] };
@@ -195,6 +196,7 @@ function singleInstance() {
 }
 
 async function verifyApp(window) {
+  if (smokeCompact) window.setContentSize(480, 720);
   const result = await window.webContents.executeJavaScript(`(async () => {
     const verify = (condition, message) => { if (!condition) throw new Error(message); };
     const waitFor = async (condition, message) => {
@@ -216,10 +218,12 @@ async function verifyApp(window) {
     const firstStage = () => $('dpi-list').querySelector('input');
     await waitFor(firstStage, 'DPI stage editor did not render.');
     const editor = firstStage();
-    editor.focus();
+    editor.dispatchEvent(new FocusEvent('focus'));
     const editedDpi = Number(editor.value) + Number(editor.step);
-    editor.value = editedDpi;
-    editor.dispatchEvent(new Event('input', { bubbles: true }));
+    const slider = $('dpi-slider');
+    slider.value = editedDpi;
+    slider.dispatchEvent(new Event('input', { bubbles: true }));
+    verify(editor.valueAsNumber === editedDpi, 'DPI slider did not update the selected stage.');
     verify(!$('apply').disabled, 'Editing DPI did not enable Apply.');
     $('apply').click();
     await waitFor(() => $('apply').disabled && firstStage()?.valueAsNumber === editedDpi, 'Preview Apply did not accept DPI.');
@@ -231,7 +235,15 @@ async function verifyApp(window) {
     verify(presets.length === 1 && presets[0].settings.dpi[0] === editedDpi, 'Saved preset did not round-trip.');
     document.querySelector('[data-view="performance"]').click();
     await waitFor(() => !$('performance').hidden && $('presets').hidden, 'Performance panel did not reopen.');
-    return { title: document.title, devices: scan.devices.length, previewDpi: editedDpi, savedPreset: presets[0].name };
+    document.querySelector('[data-view="lighting"]').click();
+    verify(!$('lighting').hidden && !$('light-fields').disabled, 'Lighting controls did not open.');
+    document.querySelector('[data-view="performance"]').click();
+    const viewport = document.documentElement.clientWidth;
+    verify(document.documentElement.scrollWidth <= viewport, 'Horizontal overflow in the settings screen.');
+    const pollingInViewport = $('poll-list').getBoundingClientRect().bottom <=
+      Math.min(window.innerHeight, document.querySelector('.actions').getBoundingClientRect().top);
+    return { title: document.title, devices: scan.devices.length, previewDpi: editedDpi, savedPreset: presets[0].name,
+      viewport, pollingInViewport, officialImageLoaded: $('official-art').naturalWidth > 0 };
   })()`);
   if (smokeImage) {
     const imagePath = path.resolve(smokeImage.slice('--miku-smoke-screenshot='.length));
