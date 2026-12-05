@@ -9,6 +9,7 @@ const { pathToFileURL } = require('node:url');
 const smoke = process.argv.includes('--miku-smoke');
 const smokeImage = process.argv.find((arg) => arg.startsWith('--miku-smoke-screenshot='));
 const smokeCompact = process.argv.includes('--miku-smoke-compact');
+const smokeArt = process.argv.includes('--miku-smoke-art');
 const entry = path.join(__dirname, 'index.html');
 const entryUrl = pathToFileURL(entry).href;
 const assetFilter = { urls: ['http://*/*', 'https://*/*', 'ws://*/*', 'wss://*/*'] };
@@ -164,7 +165,7 @@ async function openWindow() {
     minHeight: 600,
     show: false,
     autoHideMenuBar: true,
-    backgroundColor: '#111b1c',
+    backgroundColor: '#a9e0d5',
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       sandbox: true,
@@ -238,12 +239,33 @@ async function verifyApp(window) {
     document.querySelector('[data-view="lighting"]').click();
     verify(!$('lighting').hidden && !$('light-fields').disabled, 'Lighting controls did not open.');
     document.querySelector('[data-view="performance"]').click();
+    let wallpapersChecked = 0;
+    if (${smokeArt}) {
+      const picker = $('wallpaper-choice');
+      const layer = document.querySelector('.wallpaper');
+      const choose = (value) => {
+        picker.value = value;
+        picker.dispatchEvent(new Event('change', { bubbles: true }));
+      };
+      for (const option of picker.options) {
+        const value = option.value;
+        choose(value);
+        const kind = value === 'mouse' || value === 'campaign' ? value : 'photo';
+        await waitFor(() => localStorage.getItem('miku-wallpaper') === value &&
+          layer.dataset.art === kind, 'Wallpaper did not load: ' + value);
+        const image = kind === 'photo' ? $('wallpaper-photo') : layer.querySelector('.wallpaper-miku');
+        await waitFor(() => image.naturalWidth > 0 && !image.hidden, 'Wallpaper is not visible: ' + value);
+        wallpapersChecked++;
+      }
+      choose('mouse');
+      await waitFor(() => layer.dataset.art === 'mouse', 'Could not restore default wallpaper.');
+    }
     const viewport = document.documentElement.clientWidth;
     verify(document.documentElement.scrollWidth <= viewport, 'Horizontal overflow in the settings screen.');
     const pollingInViewport = $('poll-list').getBoundingClientRect().bottom <=
       Math.min(window.innerHeight, document.querySelector('.actions').getBoundingClientRect().top);
     return { title: document.title, devices: scan.devices.length, previewDpi: editedDpi, savedPreset: presets[0].name,
-      viewport, pollingInViewport, officialImageLoaded: $('official-art').naturalWidth > 0 };
+      viewport, pollingInViewport, officialImageLoaded: $('official-art').naturalWidth > 0, wallpapersChecked };
   })()`);
   if (smokeImage) {
     const imagePath = path.resolve(smokeImage.slice('--miku-smoke-screenshot='.length));
@@ -267,8 +289,10 @@ async function run() {
   session.defaultSession.on('will-download', (event) => event.preventDefault());
   session.defaultSession.webRequest.onBeforeRequest(assetFilter, (details, callback) => {
     const url = new URL(details.url);
+    const officialArt = url.origin === 'https://dlcdnwebimgs.asus.com' ||
+      (url.origin === 'https://www.asus.com' && url.pathname.startsWith('/event/TUFGamingxHatsuneMiku/v1/'));
     const allowed = details.webContentsId === mainWindow?.webContents.id && details.resourceType === 'image' &&
-      url.origin === 'https://dlcdnwebimgs.asus.com' && url.username === '' && url.password === '';
+      officialArt && url.username === '' && url.password === '';
     callback({ cancel: !allowed });
   });
   session.defaultSession.webRequest.onBeforeSendHeaders(assetFilter, (details, callback) => {

@@ -13,11 +13,12 @@ specific interactions:
 | [VIA numbered layers](https://caniusevia.com/docs/configuring_qmk#dynamic-layer-count) | Distinguish the stage being edited from the active hardware stage. |
 | [Keychron Launcher](https://launcher.keychron.com/) | Explain how to connect and provide an explicitly labeled offline preview. |
 
-The mouse photos, character illustration, and background motif are requested
-from the ASUS CDN using the URLs found on the [official product page](https://www.asus.com/accessories/mice-and-mouse-pads/tuf-gaming/asus-tuf-gaming-mini-wireless-mouse-hatsune-miku-edition/).
+The full-window theme uses character art and decorative graphics from the
+[official product page](https://www.asus.com/accessories/mice-and-mouse-pads/tuf-gaming/asus-tuf-gaming-mini-wireless-mouse-hatsune-miku-edition/).
+The background picker also offers the alternate character illustration, film
+still, and nine photos from the [official ASUS collaboration campaign](https://www.asus.com/event/TUFGamingxHatsuneMiku/).
 The source distribution contains URLs only. Image and character rights remain
 with the respective owners. Settings continue to work if images are unavailable.
 
 The UI refinement followed [unslop by Damir Sokolovsky](https://heydamir.design/unslop)
-(CC BY 4.0). The pass removed decorative numbering and concentrated the product
-art in the device overview.
+(CC BY 4.0). Settings stay grouped in solid surfaces over the official artwork.

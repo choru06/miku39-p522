@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https://dlcdnwebimgs.asus.com; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https://dlcdnwebimgs.asus.com https://www.asus.com/event/TUFGamingxHatsuneMiku/v1/; base-uri 'none'; form-action 'none'">
   <title>MIKU / 39 · Mouse Studio</title>
   <link rel="stylesheet" href="studio.css">
   <script defer src="studio.js"></script>
@@ -19,6 +19,13 @@
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
     <symbol id="i-view" viewBox="0 0 24 24"><path d="M4 8V4h4m8 0h4v4m0 8v4h-4M8 20H4v-4"/><circle cx="12" cy="12" r="3"/></symbol>
   </svg>
+  <div class="wallpaper" aria-hidden="true">
+    <img class="official-background wallpaper-field" alt="" referrerpolicy="no-referrer" src="https://dlcdnwebimgs.asus.com/files/media/58a41403-9e9c-4744-8f8d-79a7a27c0db4/v1/img/bg-miku.svg">
+    <img class="official-background wallpaper-ring" alt="" referrerpolicy="no-referrer" src="https://dlcdnwebimgs.asus.com/files/media/58a41403-9e9c-4744-8f8d-79a7a27c0db4/v1/img/bg-circle.svg">
+    <img class="official-background wallpaper-flourish" alt="" referrerpolicy="no-referrer" src="https://dlcdnwebimgs.asus.com/files/media/58a41403-9e9c-4744-8f8d-79a7a27c0db4/v1/img/deco-miku01.svg">
+    <img class="official-illustration wallpaper-miku" alt="" referrerpolicy="no-referrer" src="https://dlcdnwebimgs.asus.com/files/media/58a41403-9e9c-4744-8f8d-79a7a27c0db4/v1/img/matsune-miku.png">
+    <img id="wallpaper-photo" class="wallpaper-photo" alt="" referrerpolicy="no-referrer" hidden>
+  </div>
   <div class="app">
     <aside class="rail">
       <div class="wordmark"><span class="mark" aria-hidden="true"><svg><use href="#i-mouse"/></svg></span><div><strong>MIKU / 39</strong><small>Mouse Studio</small></div></div>
@@ -55,20 +62,6 @@
             </dl>
           </div>
         </section>
-        <aside class="sleeve" aria-label="하츠네 미쿠 에디션 공식 이미지">
-          <figure class="device-art">
-            <div class="cover">
-              <img class="official-background" alt="" referrerpolicy="no-referrer" src="https://dlcdnwebimgs.asus.com/files/media/58a41403-9e9c-4744-8f8d-79a7a27c0db4/v1/img/bg-miku.svg">
-              <div class="cover-type" aria-hidden="true"><span>39</span><b lang="ja">初音ミク</b></div>
-              <img class="official-illustration" alt="ASUS 공식 하츠네 미쿠 일러스트" referrerpolicy="no-referrer" src="https://dlcdnwebimgs.asus.com/files/media/58a41403-9e9c-4744-8f8d-79a7a27c0db4/v1/img/matsune-miku.png">
-            </div>
-            <figcaption class="specimen">
-              <img id="official-art" class="official-art" alt="ASUS TUF Gaming Mini Wireless Mouse Hatsune Miku Edition" hidden referrerpolicy="no-referrer">
-              <div class="specimen-label"><span>P522</span><small>제품 사진</small></div>
-              <button id="angle" class="icon-button angle" type="button" aria-label="제품 사진 상단 보기" title="제품 사진 상단 보기" hidden><svg><use href="#i-view"/></svg></button>
-            </figcaption>
-          </figure>
-        </aside>
         <p id="notice" class="notice" role="status" aria-live="polite">P522 설정을 확인하는 중…</p>
         <section id="performance" class="channel" aria-labelledby="performance-heading">
           <header class="channel-head"><h2 id="performance-heading">성능</h2></header>
@@ -111,6 +104,31 @@
           </form>
           <ul id="preset-list" class="preset-list" aria-label="저장한 프리셋"></ul>
         </section>
+        <figure class="device-art" aria-label="하츠네 미쿠 에디션 공식 제품 사진">
+          <img id="official-art" class="official-art" alt="ASUS TUF Gaming Mini Wireless Mouse Hatsune Miku Edition" hidden referrerpolicy="no-referrer">
+          <figcaption class="specimen-label"><span>P522</span><small>제품 사진</small></figcaption>
+          <button id="angle" class="icon-button angle" type="button" aria-label="제품 사진 상단 보기" title="제품 사진 상단 보기" hidden><svg><use href="#i-view"/></svg></button>
+        </figure>
+        <div class="art-switch">
+          <label for="wallpaper-choice">ASUS 공식 배경</label>
+          <select id="wallpaper-choice" aria-describedby="wallpaper-status">
+            <option value="mouse">마우스 에디션 일러스트</option>
+            <option value="campaign">콜라보 일러스트</option>
+            <option value="film">캠페인 영상 스틸</option>
+            <optgroup label="공식 갤러리">
+              <option value="gallery-1">갤러리 1</option>
+              <option value="gallery-2">갤러리 2</option>
+              <option value="gallery-3">갤러리 3</option>
+              <option value="gallery-4">갤러리 4</option>
+              <option value="gallery-5">갤러리 5</option>
+              <option value="gallery-6">갤러리 6</option>
+              <option value="gallery-7">갤러리 7</option>
+              <option value="gallery-8">갤러리 8</option>
+              <option value="gallery-9">갤러리 9</option>
+            </optgroup>
+          </select>
+          <p id="wallpaper-status" role="status"></p>
+        </div>
       </main>
       <footer class="actions">
         <p id="draft-status"><span class="status-dot"></span> 변경 없음</p>

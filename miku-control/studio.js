@@ -28,21 +28,35 @@ const sample = {
 const productArt = [
   'https://dlcdnwebimgs.asus.com/files/media/58a41403-9e9c-4744-8f8d-79a7a27c0db4/v1/img/tuf-gaming-mini-wireless-mouse.png',
   'https://dlcdnwebimgs.asus.com/gain/5fe9111a-e9ca-419e-8aeb-97e1f2d0cf21/w692',
+  'https://dlcdnwebimgs.asus.com/gain/02d735c8-720e-4372-bc6e-d9f882959833/w328',
+  'https://dlcdnwebimgs.asus.com/gain/cdb96cb8-60df-4372-bb2f-575a4e61eac1/w328',
 ];
+const angleNames = ['사선', '상단', '측면', '정면'];
 let currentAngle = 0;
+let angleRequest = 0;
 const art = $('official-art');
 art.addEventListener('load', () => {
   art.hidden = false;
   const angle = $('angle');
-  const nextView = currentAngle === 0 ? '제품 사진 상단 보기' : '제품 사진 사선 보기';
+  const nextView = '제품 사진 ' + angleNames[(currentAngle + 1) % productArt.length] + ' 보기';
   angle.hidden = false;
   angle.title = nextView;
   angle.setAttribute('aria-label', nextView);
 });
 art.addEventListener('error', () => { art.hidden = true; $('angle').hidden = true; });
-$('angle').addEventListener('click', () => {
-  currentAngle = (currentAngle + 1) % productArt.length;
-  art.src = productArt[currentAngle];
+$('angle').addEventListener('click', async () => {
+  const request = ++angleRequest;
+  for (let offset = 1; offset < productArt.length; offset++) {
+    const index = (currentAngle + offset) % productArt.length;
+    const next = new Image();
+    next.referrerPolicy = 'no-referrer';
+    next.src = productArt[index];
+    try { await next.decode(); } catch { continue; }
+    if (request !== angleRequest) return;
+    currentAngle = index;
+    art.src = productArt[index];
+    return;
+  }
 });
 for (const img of document.querySelectorAll('.official-background, .official-illustration')) {
   const onError = () => { img.hidden = true; };
@@ -50,6 +64,55 @@ for (const img of document.querySelectorAll('.official-background, .official-ill
   if (img.complete && !img.naturalWidth) onError();
 }
 art.src = productArt[currentAngle];
+
+const campaign = 'https://www.asus.com/event/TUFGamingxHatsuneMiku/v1';
+const mouseIllustration = document.querySelector('.wallpaper-miku').src;
+const wallpaperChoice = $('wallpaper-choice');
+const wallpaperPhoto = $('wallpaper-photo');
+const wallpaperMiku = document.querySelector('.wallpaper-miku');
+const wallpaperStatus = $('wallpaper-status');
+let wallpaperRequest = 0;
+let currentWallpaper = 'mouse';
+
+async function setWallpaper(choice) {
+  const request = ++wallpaperRequest;
+  const gallery = /^gallery-([1-9])$/.exec(choice);
+  const photo = choice === 'film' || Boolean(gallery);
+  const src = gallery ? campaign + '/img/gallery/gallery-' + gallery[1] + '.jpg' :
+    choice === 'film' ? campaign + '/video/miku.jpg' :
+      choice === 'campaign' ? campaign + '/img/hatsune-miku.png' : mouseIllustration;
+  const next = new Image();
+  next.referrerPolicy = 'no-referrer';
+  next.src = src;
+  try {
+    await next.decode();
+  } catch {
+    if (request === wallpaperRequest) {
+      wallpaperChoice.value = currentWallpaper;
+      wallpaperStatus.textContent = 'ASUS 이미지를 불러오지 못했어요.';
+    }
+    return;
+  }
+  if (request !== wallpaperRequest) return;
+  const target = photo ? wallpaperPhoto : wallpaperMiku;
+  target.src = src;
+  wallpaperMiku.hidden = photo;
+  wallpaperPhoto.hidden = !photo;
+  currentWallpaper = choice;
+  wallpaperChoice.value = choice;
+  document.querySelector('.wallpaper').dataset.art = photo ? 'photo' : choice;
+  wallpaperStatus.textContent = '';
+  try { localStorage.setItem('miku-wallpaper', choice); } catch { /* The art picker still works without storage. */ }
+}
+
+wallpaperChoice.addEventListener('change', () => setWallpaper(wallpaperChoice.value));
+try {
+  const savedChoice = localStorage.getItem('miku-wallpaper');
+  if (savedChoice && savedChoice !== 'mouse' && [...wallpaperChoice.options].some((option) => option.value === savedChoice)) {
+    wallpaperChoice.value = savedChoice;
+    setWallpaper(savedChoice);
+  }
+} catch { /* Use the built-in theme when storage is unavailable. */ }
 
 function notice(text, tone = '') {
   $('notice').textContent = text;
