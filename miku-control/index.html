@@ -18,6 +18,7 @@
     <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 10a8 8 0 0 0-14-4L3 9m0 0V4m0 5h5m-4 5a8 8 0 0 0 14 4l3-3m0 0h-5m5 0v5"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
     <symbol id="i-view" viewBox="0 0 24 24"><path d="M4 8V4h4m8 0h4v4m0 8v4h-4M8 20H4v-4"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="9" r="1.5"/><path d="m21 16-5-5L6 20"/></symbol>
   </svg>
   <div class="wallpaper" aria-hidden="true">
     <img class="official-background wallpaper-field" alt="" referrerpolicy="no-referrer" src="https://dlcdnwebimgs.asus.com/files/media/58a41403-9e9c-4744-8f8d-79a7a27c0db4/v1/img/bg-miku.svg">
@@ -27,29 +28,20 @@
     <img id="wallpaper-photo" class="wallpaper-photo" alt="" referrerpolicy="no-referrer" hidden>
   </div>
   <div class="app">
-    <aside class="rail">
-      <div class="wordmark"><span class="mark" aria-hidden="true"><svg><use href="#i-mouse"/></svg></span><div><strong>MIKU / 39</strong><small>Mouse Studio</small></div></div>
-      <nav aria-label="설정 메뉴">
-        <button class="nav-button" data-view="performance" aria-current="page"><svg><use href="#i-faders"/></svg>성능</button>
-        <button class="nav-button" data-view="lighting"><svg><use href="#i-light"/></svg>조명</button>
-        <button class="nav-button" data-view="presets"><svg><use href="#i-bank"/></svg>프리셋</button>
-      </nav>
-      <div class="rail-bottom">
-        <button id="preview" class="quiet" type="button" aria-pressed="false">미리보기 모드</button>
-      </div>
-    </aside>
-    <div class="workspace">
-      <header class="topbar">
+    <header class="topbar">
+      <div class="wordmark"><span class="mark" aria-hidden="true">39</span><div><strong>MIKU / 39</strong><small>Mouse Studio</small></div></div>
+      <div class="connection">
         <label class="device-line" for="devices">
           <svg><use href="#i-mouse"/></svg>
           <select id="devices" aria-label="연결할 마우스"><option>장치 검색 중</option></select>
         </label>
-        <div class="connection">
-          <span id="connection" class="signal" data-state="idle">확인 중</span>
-          <button id="refresh" class="icon-button" type="button" title="장치 새로 고침" aria-label="장치 새로 고침"><svg><use href="#i-refresh"/></svg></button>
-        </div>
-      </header>
-      <main id="main" tabindex="-1">
+        <span id="connection" class="signal" data-state="idle">확인 중</span>
+        <button id="refresh" class="icon-button" type="button" title="장치 새로 고침" aria-label="장치 새로 고침"><svg><use href="#i-refresh"/></svg></button>
+        <button id="preview" class="quiet" type="button" aria-pressed="false">미리보기 모드</button>
+      </div>
+    </header>
+    <main id="main" tabindex="-1">
+      <div class="control-deck">
         <section class="device-overview" aria-labelledby="hero-title">
           <div class="device-copy">
             <p class="model">ASUS TX Gaming Mouse Mini <span>P522</span></p>
@@ -62,9 +54,13 @@
             </dl>
           </div>
         </section>
-        <p id="notice" class="notice" role="status" aria-live="polite">P522 설정을 확인하는 중…</p>
+        <nav class="deck-nav" aria-label="설정 메뉴">
+          <button class="nav-button" data-view="performance" aria-current="page"><svg><use href="#i-faders"/></svg>성능</button>
+          <button class="nav-button" data-view="lighting"><svg><use href="#i-light"/></svg>조명</button>
+          <button class="nav-button" data-view="presets"><svg><use href="#i-bank"/></svg>프리셋</button>
+        </nav>
         <section id="performance" class="channel" aria-labelledby="performance-heading">
-          <header class="channel-head"><h2 id="performance-heading">성능</h2></header>
+          <h2 id="performance-heading" class="sr-only">성능</h2>
           <fieldset id="dpi-fields">
             <legend>DPI 단계</legend>
             <div id="dpi-list" class="dpi-list"></div>
@@ -85,7 +81,7 @@
           </fieldset>
         </section>
         <section id="lighting" class="channel" aria-labelledby="lighting-heading" hidden>
-          <header class="channel-head"><h2 id="lighting-heading">조명</h2></header>
+          <h2 id="lighting-heading" class="sr-only">조명</h2>
           <fieldset id="light-fields">
             <legend>효과와 색상</legend>
             <div class="light-grid">
@@ -104,16 +100,25 @@
           </form>
           <ul id="preset-list" class="preset-list" aria-label="저장한 프리셋"></ul>
         </section>
+        <footer class="actions">
+          <div class="action-status">
+            <p id="draft-status"><span class="status-dot"></span> 변경 없음</p>
+            <p id="notice" class="notice" role="status" aria-live="polite">P522 설정을 확인하는 중…</p>
+          </div>
+          <div class="action-buttons"><button id="discard" class="quiet" type="button" disabled>되돌리기</button><button id="apply" class="primary" type="button" disabled>마우스에 적용</button></div>
+        </footer>
+      </div>
+      <aside class="art-tools" aria-label="ASUS 공식 아트">
         <figure class="device-art" aria-label="하츠네 미쿠 에디션 공식 제품 사진">
           <img id="official-art" class="official-art" alt="ASUS TUF Gaming Mini Wireless Mouse Hatsune Miku Edition" hidden referrerpolicy="no-referrer">
-          <figcaption class="specimen-label"><span>P522</span><small>제품 사진</small></figcaption>
+          <figcaption class="specimen-label">P522</figcaption>
           <button id="angle" class="icon-button angle" type="button" aria-label="제품 사진 상단 보기" title="제품 사진 상단 보기" hidden><svg><use href="#i-view"/></svg></button>
         </figure>
         <div class="art-switch">
-          <label for="wallpaper-choice">ASUS 공식 배경</label>
+          <label for="wallpaper-choice"><svg aria-hidden="true"><use href="#i-image"/></svg><span class="sr-only">ASUS 공식 배경</span></label>
           <select id="wallpaper-choice" aria-describedby="wallpaper-status">
-            <option value="mouse">마우스 에디션 일러스트</option>
-            <option value="campaign">콜라보 일러스트</option>
+            <option value="mouse">마우스 에디션</option>
+            <option value="campaign">캠페인 일러스트</option>
             <option value="film">캠페인 영상 스틸</option>
             <optgroup label="공식 갤러리">
               <option value="gallery-1">갤러리 1</option>
@@ -129,12 +134,8 @@
           </select>
           <p id="wallpaper-status" role="status"></p>
         </div>
-      </main>
-      <footer class="actions">
-        <p id="draft-status"><span class="status-dot"></span> 변경 없음</p>
-        <div><button id="discard" class="quiet" type="button" disabled>되돌리기</button><button id="apply" class="primary" type="button" disabled>마우스에 적용</button></div>
-      </footer>
-    </div>
+      </aside>
+    </main>
   </div>
 </body>
 </html>
