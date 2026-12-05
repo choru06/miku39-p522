@@ -1,0 +1,17 @@
+# Legacy local diagnostics, vendor firmware/tools, and personal profile backups
+/firmware-p522/
+/outputs/
+/work/
+/.codex/
+/.agents/
+# Generated or external artifacts
+*.bin
+*.exe
+*.dll
+*.i64
+*.elf
+*.log
+__pycache__/
+node_modules/
+dist/
+.env*

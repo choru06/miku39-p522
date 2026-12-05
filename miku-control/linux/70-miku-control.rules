@@ -1,0 +1,3 @@
+# ASUS TX Gaming Mouse Mini Miku. Grant active local users access to the P522 HID collections.
+SUBSYSTEM=="hidraw", KERNEL=="hidraw*", ATTRS{idVendor}=="0b05", ATTRS{idProduct}=="1c59", TAG+="uaccess"
+SUBSYSTEM=="hidraw", KERNEL=="hidraw*", ATTRS{idVendor}=="0b05", ATTRS{idProduct}=="1c5a", TAG+="uaccess"

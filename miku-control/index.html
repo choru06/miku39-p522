@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https://dlcdnwebimgs.asus.com; base-uri 'none'; form-action 'none'">
+  <title>MIKU / 39 · Mouse Studio</title>
+  <link rel="stylesheet" href="studio.css">
+  <script defer src="studio.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">설정으로 건너뛰기</a>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-mouse" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 6v4"/></symbol>
+    <symbol id="i-faders" viewBox="0 0 24 24"><path d="M5 3v5m0 4v9M12 3v10m0 4v4m7-18v3m0 4v11M2 8h6m1 9h6m1-11h6"/></symbol>
+    <symbol id="i-light" viewBox="0 0 24 24"><path d="M9 18h6m-5 3h4m-2-18a6 6 0 0 0-4 10.5c.7.6 1 1.2 1 2.5h6c0-1.3.3-1.9 1-2.5A6 6 0 0 0 12 3Z"/></symbol>
+    <symbol id="i-bank" viewBox="0 0 24 24"><path d="m3 8 9-5 9 5-9 5-9-5Zm0 5 9 5 9-5m-18 5 9 5 9-5"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 10a8 8 0 0 0-14-4L3 9m0 0V4m0 5h5m-4 5a8 8 0 0 0 14 4l3-3m0 0h-5m5 0v5"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+  </svg>
+  <div class="app">
+    <aside class="rail">
+      <div class="wordmark"><div class="mark" aria-hidden="true">39</div><div><strong>MIKU<span>/</span>39</strong><small>MOUSE STUDIO</small></div></div>
+      <div class="nav-label">CONTROL DECK</div>
+      <nav aria-label="설정 메뉴">
+        <button class="nav-button" data-view="performance" aria-current="page"><svg><use href="#i-faders"/></svg><span>성능</span><small>01</small></button>
+        <button class="nav-button" data-view="lighting"><svg><use href="#i-light"/></svg><span>조명</span><small>02</small></button>
+        <button class="nav-button" data-view="presets"><svg><use href="#i-bank"/></svg><span>프리셋</span><small>03</small></button>
+      </nav>
+      <div class="rail-bottom">
+        <button id="preview" class="quiet" type="button" aria-pressed="false">미리보기 모드</button>
+        <div class="rail-caption"><span>DEVICE SUPPORT</span><b>P522</b></div>
+      </div>
+    </aside>
+    <div class="workspace">
+      <header class="topbar">
+        <label class="device-line" for="devices">
+          <svg><use href="#i-mouse"/></svg>
+          <select id="devices" aria-label="연결할 마우스"><option>장치 검색 중</option></select>
+        </label>
+        <div class="connection">
+          <span id="connection" class="signal" data-state="idle">확인 중</span>
+          <button id="refresh" class="icon-button" type="button" title="장치 새로 고침" aria-label="장치 새로 고침"><svg><use href="#i-refresh"/></svg></button>
+        </div>
+      </header>
+      <main id="main" tabindex="-1">
+        <section class="hero" aria-labelledby="hero-title">
+          <div class="hero-copy">
+            <p class="eyebrow"><span></span> P522 EDITION</p>
+            <h1 id="hero-title">MIKU<span> / </span>39</h1>
+            <p>HATSUNE MIKU MOUSE STUDIO</p>
+          </div>
+          <svg class="stage" viewBox="0 0 480 226" fill="none" aria-hidden="true">
+            <defs>
+              <pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M18 0H0v18" stroke="#39675f" stroke-width=".55"/></pattern>
+              <linearGradient id="fade"><stop stop-color="#0c2423" stop-opacity="0"/><stop offset=".5" stop-color="#489988"/><stop offset="1" stop-color="#64edcb" stop-opacity=".4"/></linearGradient>
+            </defs>
+            <path d="M94 0H480V226H0z" fill="url(#grid)" opacity=".72"/>
+            <circle cx="327" cy="114" r="91" stroke="#6ce9ce" stroke-opacity=".23"/>
+            <circle cx="327" cy="114" r="80" stroke="#6ce9ce" stroke-opacity=".48" stroke-dasharray="2 7"/>
+            <path d="M0 177h86l22-18h24l19 18h31l18-37h25l19 37h236M0 191h133l19 10h110l12-10h206" stroke="url(#fade)" stroke-width="2"/>
+            <path d="M172 67h45l23-19h77m76 122 22-19h65" stroke="#ef8cae" stroke-width="2"/>
+            <g class="mouse-outline" transform="translate(325 108) rotate(20)">
+              <path d="M0-65c-34 0-54 23-54 56v25c0 36 23 57 54 57s54-21 54-57V-9c0-33-20-56-54-56Z" fill="#173837" stroke="#86f7d5" stroke-width="1.6"/>
+              <path d="M0-64v28M-53-3h38L0 6l15-9h38" stroke="#86f7d5" stroke-width="1.6"/>
+              <rect x="-6" y="-40" width="12" height="24" rx="6" fill="#86f7d5"/>
+              <path d="m-18 37 17-12h14l-18 13-13-1Z" fill="#f091b5"/>
+            </g>
+          </svg>
+          <img class="official-background" alt="" referrerpolicy="no-referrer" src="https://dlcdnwebimgs.asus.com/files/media/58a41403-9e9c-4744-8f8d-79a7a27c0db4/v1/img/bg-miku.svg">
+          <img class="official-illustration" alt="" referrerpolicy="no-referrer" src="https://dlcdnwebimgs.asus.com/files/media/58a41403-9e9c-4744-8f8d-79a7a27c0db4/v1/img/matsune-miku.png">
+          <img id="official-art" class="official-art" alt="ASUS TUF Gaming Mini Wireless Mouse Hatsune Miku Edition" hidden referrerpolicy="no-referrer">
+          <button id="angle" class="quiet angle" type="button" hidden>다른 각도 <svg><use href="#i-refresh"/></svg></button>
+          <div class="hero-code" aria-hidden="true">39<span>/</span>P522</div>
+        </section>
+        <div class="readouts" aria-label="장치 상태">
+          <div><small>연결</small><strong id="transport">—</strong></div>
+          <div><small>펌웨어</small><strong id="firmware">—</strong></div>
+          <div><small>장치 프로필</small><strong id="profile">—</strong></div>
+          <div><small>현재 DPI</small><strong id="live-dpi">—</strong></div>
+        </div>
+        <p id="notice" class="notice" role="status" aria-live="polite">P522 설정을 확인하는 중…</p>
+        <section id="performance" class="channel" aria-labelledby="performance-heading">
+          <header class="channel-head"><span class="track">01</span><div><h2 id="performance-heading">성능</h2><p>감도와 USB 보고율</p></div></header>
+          <fieldset id="dpi-fields">
+            <legend>DPI 단계</legend>
+            <div id="dpi-list" class="dpi-list"></div>
+            <label id="dpi-slider-label" class="dpi-slider" hidden>
+              <span id="dpi-slider-title">단계 조절</span>
+              <input id="dpi-slider" type="range" aria-describedby="dpi-hint">
+              <output id="dpi-slider-out" for="dpi-slider"></output>
+            </label>
+            <label id="current-stage-label" class="stage-switch" hidden>사용할 DPI 단계<select id="current-stage"></select></label>
+            <p class="hint" id="dpi-hint"></p>
+          </fieldset>
+          <fieldset id="polling-fields">
+            <legend>폴링률</legend>
+            <div id="poll-list" class="choices"></div>
+            <p class="hint" id="poll-hint"></p>
+          </fieldset>
+        </section>
+        <section id="lighting" class="channel" aria-labelledby="lighting-heading" hidden>
+          <header class="channel-head"><span class="track">02</span><div><h2 id="lighting-heading">조명</h2><p>마우스 LED 효과</p></div></header>
+          <fieldset id="light-fields">
+            <legend>효과와 색상</legend>
+            <div class="light-grid">
+              <label>효과<select id="light-mode"></select></label>
+              <label>색상<input id="light-color" type="color" value="#74efcf"></label>
+              <label>밝기<span class="range"><input id="light-brightness" type="range" min="0" max="100" value="60"><output id="brightness-out" for="light-brightness">60%</output></span></label>
+            </div>
+          </fieldset>
+          <p class="hint" id="light-hint"></p>
+        </section>
+        <section id="presets" class="channel" aria-labelledby="presets-heading" hidden>
+          <header class="channel-head"><span class="track">03</span><div><h2 id="presets-heading">프리셋</h2><p>이 컴퓨터에 저장된 설정</p></div></header>
+          <form id="save-preset" class="preset-form">
+            <label for="preset-name">프리셋 이름</label>
+            <div><input id="preset-name" type="text" maxlength="60" required autocomplete="off" placeholder="예: 데일리 1600"><button type="submit" class="secondary"><svg><use href="#i-plus"/></svg>현재 값 저장</button></div>
+          </form>
+          <ul id="preset-list" class="preset-list" aria-label="저장한 프리셋"></ul>
+        </section>
+      </main>
+      <footer class="actions">
+        <p id="draft-status"><span class="status-dot"></span> 변경 없음</p>
+        <div><button id="discard" class="quiet" type="button" disabled>되돌리기</button><button id="apply" class="primary" type="button" disabled>마우스에 적용<svg><use href="#i-arrow"/></svg></button></div>
+      </footer>
+    </div>
+  </div>
+</body>
+</html>
