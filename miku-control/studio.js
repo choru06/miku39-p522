@@ -7,7 +7,6 @@ const lightingModes = { off: '끄기', static: '단색', breathing: '숨쉬기',
 const studio = {
   devices: [],
   selected: null,
-  editingDpi: 0,
   baseline: {},
   draft: {},
   caps: {},
@@ -66,13 +65,13 @@ for (const img of document.querySelectorAll('.official-background, .official-ill
 art.src = productArt[currentAngle];
 
 const campaign = 'https://www.asus.com/event/TUFGamingxHatsuneMiku/v1';
-const mouseIllustration = document.querySelector('.wallpaper-miku').src;
+const mouseIllustration = 'https://dlcdnwebimgs.asus.com/files/media/58a41403-9e9c-4744-8f8d-79a7a27c0db4/v1/img/matsune-miku.png';
 const wallpaperChoice = $('wallpaper-choice');
 const wallpaperPhoto = $('wallpaper-photo');
 const wallpaperMiku = document.querySelector('.wallpaper-miku');
 const wallpaperStatus = $('wallpaper-status');
 let wallpaperRequest = 0;
-let currentWallpaper = 'mouse';
+let currentWallpaper = 'campaign';
 
 async function setWallpaper(choice) {
   const request = ++wallpaperRequest;
@@ -108,7 +107,7 @@ async function setWallpaper(choice) {
 wallpaperChoice.addEventListener('change', () => setWallpaper(wallpaperChoice.value));
 try {
   const savedChoice = localStorage.getItem('miku-wallpaper');
-  if (savedChoice && savedChoice !== 'mouse' && [...wallpaperChoice.options].some((option) => option.value === savedChoice)) {
+  if (savedChoice && savedChoice !== currentWallpaper && [...wallpaperChoice.options].some((option) => option.value === savedChoice)) {
     wallpaperChoice.value = savedChoice;
     setWallpaper(savedChoice);
   }
@@ -184,16 +183,17 @@ function drawEditors(deviceState = studio.deviceState ?? {}) {
   dpiList.replaceChildren();
   const { min, max, step } = dpiLimits();
   const count = dpis?.length ?? 0;
-  if (studio.editingDpi >= count) studio.editingDpi = 0;
+  const savedDpis = studio.baseline.dpi ?? [];
+  const matchedIndex = savedDpis.indexOf(deviceState.activeDpi);
+  const activeIndex = deviceState.activeDpiIndex ??
+    (matchedIndex === savedDpis.lastIndexOf(deviceState.activeDpi) ? matchedIndex : -1);
   for (let i = 0; i < count; i++) {
-    const label = document.createElement('label');
-    label.className = 'slot';
-    label.dataset.active = String(
-      Number.isInteger(deviceState.activeDpiIndex) ? deviceState.activeDpiIndex === i :
-        dpis.filter((value) => value === deviceState.activeDpi).length === 1 && studio.baseline.dpi?.[i] === deviceState.activeDpi);
-    const desc = document.createElement('span');
-    desc.textContent = '단계 ' + (i + 1) + (label.dataset.active === 'true' ? ' · 사용 중' : '');
+    const row = document.createElement('div');
+    row.className = 'slot';
+    row.dataset.active = String(activeIndex === i);
+    const stage = '단계 ' + (i + 1);
     const input = document.createElement('input');
+    input.id = 'dpi-stage-' + i;
     input.type = 'number';
     input.min = min;
     input.max = max;
@@ -202,18 +202,42 @@ function drawEditors(deviceState = studio.deviceState ?? {}) {
     input.value = dpis[i];
     input.setAttribute('aria-describedby', 'dpi-hint');
     input.setAttribute('aria-invalid', String(!validDpi(dpis[i])));
-    input.addEventListener('focus', () => { studio.editingDpi = i; syncDpiSlider(); });
-    input.addEventListener('input', () => {
-      studio.draft.dpi[i] = input.valueAsNumber;
-      input.setAttribute('aria-invalid', String(!validDpi(studio.draft.dpi[i])));
-      syncDpiSlider();
+    const label = document.createElement('label');
+    label.htmlFor = input.id;
+    label.textContent = stage;
+    const slider = document.createElement('input');
+    slider.type = 'range';
+    slider.min = min;
+    slider.max = max;
+    slider.step = step;
+    slider.value = validDpi(dpis[i]) ? dpis[i] : min;
+    slider.setAttribute('aria-label', stage + ' DPI 조절');
+    slider.setAttribute('aria-describedby', 'dpi-hint');
+    slider.addEventListener('input', () => {
+      studio.draft.dpi[i] = slider.valueAsNumber;
+      input.value = slider.value;
+      input.setAttribute('aria-invalid', 'false');
       renderFooter();
     });
-    label.append(desc, input);
-    dpiList.append(label);
+    input.addEventListener('input', () => {
+      studio.draft.dpi[i] = input.valueAsNumber;
+      const valid = validDpi(input.valueAsNumber);
+      input.setAttribute('aria-invalid', String(!valid));
+      if (valid) slider.value = input.value;
+      renderFooter();
+    });
+    row.append(label, slider, input);
+    if (activeIndex === i) {
+      const status = document.createElement('span');
+      status.id = 'dpi-active-label';
+      status.className = 'stage-status';
+      status.textContent = '사용 중';
+      for (const control of [input, slider]) control.setAttribute('aria-describedby', 'dpi-hint dpi-active-label');
+      row.append(status);
+    }
+    dpiList.append(row);
   }
   $('dpi-fields').disabled = studio.busy || !writable('dpi');
-  syncDpiSlider();
   const showStage = count > 0 && writable('activeDpi');
   $('current-stage-label').hidden = !showStage;
   if (showStage) {
@@ -267,33 +291,6 @@ function drawEditors(deviceState = studio.deviceState ?? {}) {
   renderFooter();
 }
 
-function syncDpiSlider() {
-  const slider = $('dpi-slider');
-  const dpis = studio.draft.dpi;
-  const stage = studio.editingDpi;
-  const visible = Boolean(dpis?.length && writable('dpi'));
-  $('dpi-slider-label').hidden = !visible;
-  if (!visible) return;
-  const { min, max, step } = dpiLimits();
-  slider.min = min;
-  slider.max = max;
-  slider.step = step;
-  slider.value = validDpi(dpis[stage]) ? dpis[stage] : min;
-  $('dpi-slider-title').textContent = '단계 ' + (stage + 1);
-  $('dpi-slider-out').value = validDpi(dpis[stage]) ? Number(slider.value).toLocaleString('ko-KR') + ' DPI' : '—';
-  for (const [i, slot] of [...$('dpi-list').children].entries()) slot.dataset.editing = String(i === stage);
-}
-
-$('dpi-slider').addEventListener('input', (event) => {
-  const i = studio.editingDpi;
-  const value = event.target.valueAsNumber;
-  studio.draft.dpi[i] = value;
-  const input = $('dpi-list').children[i].querySelector('input');
-  input.value = value;
-  input.setAttribute('aria-invalid', 'false');
-  syncDpiSlider();
-  renderFooter();
-});
 $('current-stage').addEventListener('change', (event) => {
   studio.draft.activeDpi = Number(event.target.value);
   renderFooter();
@@ -320,8 +317,6 @@ function loadState(state) {
   studio.baseline = settingsOf({ ...state, activeDpi: state.activeDpiIndex });
   studio.draft = clone(studio.baseline);
   studio.caps = state.capabilities ?? {};
-  const current = state.activeDpiIndex ?? state.dpi?.indexOf(state.activeDpi);
-  studio.editingDpi = Number.isInteger(current) && current >= 0 ? current : 0;
   renderSettings(state);
 }
 

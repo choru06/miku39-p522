@@ -9,6 +9,7 @@ const { pathToFileURL } = require('node:url');
 const smoke = process.argv.includes('--miku-smoke');
 const smokeImage = process.argv.find((arg) => arg.startsWith('--miku-smoke-screenshot='));
 const smokeCompact = process.argv.includes('--miku-smoke-compact');
+const smokeMedium = process.argv.includes('--miku-smoke-medium');
 const smokeArt = process.argv.includes('--miku-smoke-art');
 const entry = path.join(__dirname, 'index.html');
 const entryUrl = pathToFileURL(entry).href;
@@ -198,6 +199,7 @@ function singleInstance() {
 
 async function verifyApp(window) {
   if (smokeCompact) window.setContentSize(480, 720);
+  if (smokeMedium) window.setContentSize(768, 800);
   const result = await window.webContents.executeJavaScript(`(async () => {
     const verify = (condition, message) => { if (!condition) throw new Error(message); };
     const waitFor = async (condition, message) => {
@@ -216,12 +218,24 @@ async function verifyApp(window) {
     await waitFor(() => !$('preview').disabled, 'Renderer did not initialize controls.');
     $('preview').click();
     await waitFor(() => $('connection').dataset.state === 'preview', 'Preview mode failed.');
-    const firstStage = () => $('dpi-list').querySelector('input');
+    const firstStage = () => $('dpi-list').querySelector('input[type="number"]');
     await waitFor(firstStage, 'DPI stage editor did not render.');
     const editor = firstStage();
-    editor.dispatchEvent(new FocusEvent('focus'));
-    const editedDpi = Number(editor.value) + Number(editor.step);
-    const slider = $('dpi-slider');
+    const slider = editor.parentElement.querySelector('input[type="range"]');
+    const liveRow = $('dpi-list').querySelector('[data-active="true"]');
+    const liveDpi = $('live-dpi').textContent;
+    const initialStage = $('current-stage').value;
+    $('current-stage').value = '0';
+    $('current-stage').dispatchEvent(new Event('change', { bubbles: true }));
+    verify(liveRow?.querySelector('.stage-status')?.textContent === '사용 중' && $('live-dpi').textContent === liveDpi,
+      'A pending stage selection changed the live state.');
+    verify(!$('apply').disabled, 'Selecting another stage did not enable Apply.');
+    $('current-stage').value = initialStage;
+    $('current-stage').dispatchEvent(new Event('change', { bubbles: true }));
+    editor.value = editor.valueAsNumber + Number(editor.step);
+    editor.dispatchEvent(new Event('input', { bubbles: true }));
+    verify(slider.valueAsNumber === editor.valueAsNumber, 'DPI number input did not update its slider.');
+    const editedDpi = editor.valueAsNumber + Number(editor.step);
     slider.value = editedDpi;
     slider.dispatchEvent(new Event('input', { bubbles: true }));
     verify(editor.valueAsNumber === editedDpi, 'DPI slider did not update the selected stage.');
@@ -257,13 +271,14 @@ async function verifyApp(window) {
         await waitFor(() => image.naturalWidth > 0 && !image.hidden, 'Wallpaper is not visible: ' + value);
         wallpapersChecked++;
       }
-      choose('mouse');
-      await waitFor(() => layer.dataset.art === 'mouse', 'Could not restore default wallpaper.');
+      choose('campaign');
+      await waitFor(() => layer.dataset.art === 'campaign', 'Could not restore default wallpaper.');
     }
     const viewport = document.documentElement.clientWidth;
     verify(document.documentElement.scrollWidth <= viewport, 'Horizontal overflow in the settings screen.');
     const pollingInViewport = $('poll-list').getBoundingClientRect().bottom <=
       Math.min(window.innerHeight, document.querySelector('.actions').getBoundingClientRect().top);
+    if (!${smokeCompact}) verify(pollingInViewport, 'Polling options fall below the settings viewport.');
     return { title: document.title, devices: scan.devices.length, previewDpi: editedDpi, savedPreset: presets[0].name,
       viewport, pollingInViewport, officialImageLoaded: $('official-art').naturalWidth > 0, wallpapersChecked };
   })()`);

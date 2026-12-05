@@ -1,6 +1,6 @@
 {
   "name": "miku-control",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "private": true,
   "description": "Cross-platform desktop settings client for the ASUS P522 mouse",
   "productName": "Miku Control",
